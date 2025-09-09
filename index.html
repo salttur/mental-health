@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Emotions in Words</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background:#edafc6;
+      color:#95b2de;
+      text-align: center;
+    }
+    header {
+      padding: 20px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+    .search-box {
+      margin: 20px auto;
+      max-width: 400px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 20px;
+      font-size: 16px;
+    }
+    #cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .emoji {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .def {
+      font-size: 14px;
+      color: #555;
+    }
+    .no-results {
+      grid-column: 1/-1;
+      font-size: 18px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>😊 Emotions in Words</h1>
+    <p>English · Қазақша · Русский — Mental Health Glossary</p>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search English, Kazakh or Russian word...">
+  </div>
+
+  <div id="cards-container"></div>
+
+  <script>
+    const glossary = [
+      {english:"Happiness", kazakh:"Бақыт", russian:"Счастье", definition:"A state of well-being and contentment.", category:"Basic Emotions", icon:"😊"},
+  {english:"Sadness", kazakh:"Қайғы", russian:"Грусть", definition:"An emotional state of unhappiness or sorrow.", category:"Basic Emotions", icon:"😢"},
+  {english:"Fear", kazakh:"Қорқыныш", russian:"Страх", definition:"An unpleasant emotion caused by the belief that something is dangerous.", category:"Basic Emotions", icon:"😨"},
+  {english:"Anger", kazakh:"Ашу", russian:"Гнев", definition:"A strong feeling of displeasure or hostility.", category:"Basic Emotions", icon:"😠"},
+  {english:"Love", kazakh:"Махаббат", russian:"Любовь", definition:"A deep affection or strong feeling of care.", category:"Basic Emotions", icon:"❤"},
+  {english:"Surprise", kazakh:"Таңқалу", russian:"Удивление", definition:"A feeling caused by something unexpected.", category:"Basic Emotions", icon:"😲"},
+  {english:"Disgust", kazakh:"Жиіркену / Отвращение", russian:"Отвращение", definition:"A strong feeling of dislike or revulsion.", category:"Basic Emotions", icon:"🤢"},
+  {english:"Calm", kazakh:"Сабырлық", russian:"Спокойствие", definition:"Feeling peaceful and relaxed.", category:"Basic Emotions", icon:"😌"},
+  {english:"Contentment", kazakh:"Риза болу", russian:"Удовлетворение", definition:"A feeling of satisfaction and ease.", category:"Basic Emotions", icon:"🙂"},
+  {english:"Boredom", kazakh:"Зерігу", russian:"Скука", definition:"A state of being uninterested or unengaged.", category:"Basic Emotions", icon:"😐"},
+
+  {english:"Anxiety", kazakh:"Уайым", russian:"Тревога", definition:"Worry, nervousness, or unease about something uncertain.", category:"Complex Emotions", icon:"😟"},
+  {english:"Stress", kazakh:"Стресс", russian:"Стресс", definition:"Mental or emotional strain under pressure.", category:"Complex Emotions", icon:"😣"},
+  {english:"Loneliness", kazakh:"Жалғыздық", russian:"Одиночество", definition:"Feeling socially isolated or lacking companionship.", category:"Complex Emotions", icon:"🥺"},
+  {english:"Guilt", kazakh:"Кінә / Қайғы", russian:"Вина", definition:"Feeling of having done something wrong.", category:"Complex Emotions", icon:"😓"},
+  {english:"Shame", kazakh:"Ұят", russian:"Стыд", definition:"A painful feeling of humiliation or distress.", category:"Complex Emotions", icon:"😳"},
+  {english:"Jealousy", kazakh:"Қызғану", russian:"Ревность", definition:"Fear of losing something to someone else or envy.", category:"Complex Emotions", icon:"😒"},
+  {english:"Pride", kazakh:"Мақтаныш", russian:"Гордость", definition:"A feeling of satisfaction from one's achievements.", category:"Complex Emotions", icon:"😊"},
+  {english:"Hope", kazakh:"Үміт", russian:"Надежда", definition:"Expectation and desire for a certain outcome.", category:"Complex Emotions", icon:"✨"},
+  {english:"Relief", kazakh:"Жеңілдік", russian:"Облегчение", definition:"Reassurance and calm after stress.", category:"Complex Emotions", icon:"😮‍💨"},
+  {english:"Confusion", kazakh:"Абдырау", russian:"Замешательство", definition:"Being bewildered or unclear in mind.", category:"Complex Emotions", icon:"😕"},
+  {english:"Gratitude", kazakh:"Ризашылық", russian:"Благодарность", definition:"A feeling of thankfulness.", category:"Complex Emotions", icon:"🙏"},
+  {english:"Nostalgia", kazakh:"Сағыныш", russian:"Ностальгия", definition:"Sentimental longing for the past.", category:"Complex Emotions", icon:"🕰"},
+  {english:"Overwhelm", kazakh:"Шаршау ", russian:"Перегруженность", definition:"Feeling emotionally or mentally overloaded.", category:"Complex Emotions", icon:"😵‍💫"},
+  {english:"Frustration", kazakh:"Көңіл қалу", russian:"Разочарование", definition:"Annoyance at obstacles preventing goals.", category:"Complex Emotions", icon:"😤"},
+  {english:"Disappointment", kazakh:"Көңіл қалу", russian:"Разочарование", definition:"Sadness when expectations are not met.", category:"Complex Emotions", icon:"😞"},
+  {english:"Empathy", kazakh:"Эмпатия", russian:"Эмпатия", definition:"Understanding and sharing another's feelings.", category:"Complex Emotions", icon:"🤝"},
+  {english:"Compassion", kazakh:"Мейірім ", russian:"Сострадание", definition:"Sympathetic concern for others' suffering.", category:"Complex Emotions", icon:"💙"},
+  {english:"Resentment", kazakh:"Реніш", russian:"Обида", definition:"Bitter indignation over perceived unfairness.", category:"Complex Emotions", icon:"😒"},
+  {english:"Envy", kazakh:"Көреалмаушылық", russian:"Зависть", definition:"Desire for what someone else has.", category:"Complex Emotions", icon:"😣"},
+  {english:"Admiration", kazakh:"Таңданыс", russian:"Восхищение", definition:"Respect and warm approval.", category:"Complex Emotions", icon:"👏"},
+  {english:"Awe", kazakh:"Құрмет", russian:"Трепет", definition:"Reverential respect mixed with wonder.", category:"Complex Emotions", icon:"🌟"},
+  {english:"Bliss", kazakh:"Рақат", russian:"Блаженство", definition:"A state of extreme happiness.", category:"Complex Emotions", icon:"😇"},
+  {english:"Melancholy", kazakh:"Меланхолия", russian:"Меланхолия", definition:"Reflective, gentle sadness.", category:"Complex Emotions", icon:"🕯"},
+
+  {english:"Hopefulness", kazakh:"Үміт", russian:"Оптимизм", definition:"Holding positive expectations.", category:"Complex Emotions", icon:"🌈"},
+  {english:"Tension", kazakh:"Кернеу", russian:"Напряжение", definition:"Mental or emotional strain.", category:"Complex Emotions", icon:"😬"},
+  {english:"Irritation", kazakh:"Маза бермеу", russian:"Раздражение", definition:"Slight anger or annoyance.", category:"Basic Emotions", icon:"😒"},
+  {english:"Cheerful", kazakh:"Көңілді", russian:"Веселый", definition:"Noticeably happy and optimistic.", category:"Basic Emotions", icon:"😄"},
+  {english:"Miserable", kazakh:"Бақытсыз", russian:"Несчастный", definition:"Very unhappy or uncomfortable.", category:"Complex Emotions", icon:"😖"},
+  {english:"Exhaustion", kazakh:"Шаршау", russian:"Истощение", definition:"Extreme fatigue physically or mentally.", category:"Complex Emotions", icon:"😴"},
+  {english:"Embarrassment", kazakh:"Ұят", russian:"Смущение", definition:"Feeling of awkwardness or shame.", category:"Complex Emotions", icon:"🙈"},
+  {english:"Shock", kazakh:"Шок", russian:"Шок", definition:"Sudden upsetting surprise or trauma reaction.", category:"Complex Emotions", icon:"⚡"},
+  {english:"Panic", kazakh:"Үрей", russian:"Паника", definition:"Sudden overwhelming fear or anxiety.", category:"Complex Emotions", icon:"😱"},
+  {english:"Apathy", kazakh:"Апатия", russian:"Апатия", definition:"Lack of interest, enthusiasm, or concern.", category:"Complex Emotions", icon:"😶"},
+  {english:"Reluctance", kazakh:"Қаламау", russian:"Неохота", definition:"Unwillingness to do something.", category:"Complex Emotions", icon:"🤏"},
+  {english:"Regret", kazakh:"Өкініш", russian:"Сожаление", definition:"Sadness about past actions.", category:"Complex Emotions", icon:"😔"},
+  {english:"Forgiveness", kazakh:"Ғафу ету", russian:"Прощение", definition:"Willingness to let go of resentment.", category:"Complex Emotions", icon:"🤍"},
+  {english:"Vulnerability", kazakh:"Осалдық", russian:"Уязвимость", definition:"Susceptibility to emotional hurt.", category:"Complex Emotions", icon:"🫥"},
+  {english:"Resignation", kazakh:"Көну", russian:"Уступка", definition:"Acceptance of something undesirable.", category:"Complex Emotions", icon:"😞"},
+  {english:"Inspiration", kazakh:"Шабыт", russian:"Вдохновение", definition:"A sudden motivation or creative idea.", category:"Complex Emotions", icon:"💡"},
+  {english:"Confidence", kazakh:"Өзіне сенімділік", russian:"Уверенность", definition:"Belief in one's abilities.", category:"Complex Emotions", icon:"🦋"},
+  {english:"Suspicion", kazakh:"Күмән", russian:"Подозрение", definition:"Distrustful feeling toward someone/something.", category:"Complex Emotions", icon:"🧐"},
+  {english:"Curiosity", kazakh:"Қызығушылық", russian:"Любопытство", definition:"Strong desire to learn or know.", category:"Basic Emotions", icon:"🤔"},
+  {english:"Skepticism", kazakh:"Скептицизм", russian:"Скептицизм", definition:"Doubting attitude toward claims or ideas.", category:"Complex Emotions", icon:"🤨"},
+
+  {english:"Down in the dumps", kazakh:"Көңілсіз", russian:"В подавленном состоянии", definition:"Very sad or depressed.", category:"Idioms", icon:"☔"},
+  {english:"At the end of one's rope", kazakh:"Шыдамы таусылу", russian:"На пределе", definition:"Having no more patience or strength.", category:"Idioms", icon:"🪢"},
+  {english:"Clear one's head", kazakh:"Жеңілдеп қалу", russian:"Проветрить голову", definition:"Take a break to regain mental clarity.", category:"Idioms", icon:"🌬"},
+  {english:"Butterflies in the stomach", kazakh:"Қорқыныш/қозу сезімі", russian:"Бабочки в животе", definition:"Nervous excitement in the stomach.", category:"Idioms", icon:"🦋"},
+  {english:"Cry over spilled milk", kazakh:"Өткенге өкіну", russian:"Плакать над пролитым молоком", definition:"Be upset about something that can't be changed.", category:"Idioms", icon:"🥛"},
+  {english:"Lose one's cool", kazakh:"Өзін ұстай алмау", russian:"Потерять самообладание", definition:"Become very angry or upset.", category:"Idioms", icon:"🔥"},
+  {english:"Keep one's chin up", kazakh:"Рухты түсірмеу", russian:"Не падать духом", definition:"Stay positive and brave despite difficulties.", category:"Idioms", icon:"🙂"},
+  {english:"Wear one's heart on one's sleeve", kazakh:"Сезімін жасырмау", russian:" Быть откровенным в эмоциях", definition:"To openly show one's emotions.", category:"Idioms", icon:"💖"},
+  {english:"Throw in the towel", kazakh:"Берілу,жеңілу", russian:"Сдаться", definition:"Give up or admit defeat.", category:"Idioms", icon:"🧻"},
+  {english:"Keep it together", kazakh:"Мойымау", russian:"Держать себя в руках", definition:"Remain calm and composed.", category:"Idioms", icon:"🧘"},
+
+  {english:"It's okay to not be okay.", kazakh:"Өзіңді жаман сезіну — қалыпты жағдай.", russian:"Нормально — не быть в порядке.", definition:"A reminder that struggling is natural.", category:"Supportive Phrases", icon:"🌱"},
+  {english:"You are not alone.", kazakh:"Сен жалғыз емессің.", russian:"Ты не один.", definition:"Reassurance that others care and are present.", category:"Supportive Phrases", icon:"🤗"},
+  {english:"I'm here for you.", kazakh:"Мен сенімен біргемін.", russian:"Я рядом с тобой.", definition:"Expression of emotional support.", category:"Supportive Phrases", icon:"💌"},
+  {english:"Take your time.", kazakh:"Асықпа.", russian:"Не торопись.", definition:"Encouragement to move at your own pace.", category:"Supportive Phrases", icon:"⏳"},
+  {english:"You matter.", kazakh:"Сен маңыздысың.", russian:"Ты важен.", definition:"Affirmation of someone's value.", category:"Supportive Phrases", icon:"⭐"},
+  {english:"I believe in you.", kazakh:"Мен сенің қабілетіңе сенемін.", russian:"Я верю в тебя.", definition:"Supportive words to boost confidence.", category:"Supportive Phrases", icon:"💫"},
+  {english:"That sounds really hard.", kazakh:"Бұл шынында қиын сияқты.", russian:"Звучит очень тяжело.", definition:"Acknowledging someone's difficulty.", category:"Supportive Phrases", icon:"🤝"},
+  {english:"Want to talk about it?", kazakh:"Осы туралы сөйлескің келе ме?", russian:"Хочешь поговорить об этом?", definition:"Invitation to share feelings.", category:"Supportive Phrases", icon:"💬"},
+  {english:"Let's take it one step at a time.", kazakh:" Бәрін біртіндеп жасайық.", russian:"Будем действовать поэтапно.", definition:"Advice to handle problems gradually.", category:"Supportive Phrases", icon:"👣"},
+  {english:"It's okay to ask for help.", kazakh:"Көмек сұрау қалыпты.", russian:"Просить помощи — нормально.", definition:"Encouragement to seek assistance.", category:"Supportive Phrases", icon:"🆘"},
+
+  {english:"Burnout", kazakh:" Қажу(жұмыстан)", russian:"Выгорание", definition:"Emotional and physical exhaustion from prolonged stress.", category:"Complex Emotions", icon:"🔥"},
+  {english:"Mindfulness", kazakh:"Зейін", russian:"Осознанность", definition:"Focusing one's awareness on the present moment.", category:"Complex Emotions", icon:"🧘‍♀"},
+  {english:"Self-esteem", kazakh:"Өзін-өзі бағалау", russian:"Самооценка", definition:"One's sense of self-worth.", category:"Complex Emotions", icon:"🌿"},
+  {english:"Coping", kazakh:"Қарсыласу ", russian:"Совладание", definition:"Strategies to manage stress and emotions.", category:"Complex Emotions", icon:"🛠"},
+  {english:"Mood", kazakh:"Көңіл-күй", russian:"Настроение", definition:"A temporary state of mind or feeling.", category:"Basic Emotions", icon:"🌤"},
+  {english:"Therapy", kazakh:"Терапия", russian:"Терапия", definition:"Treatment to help with psychological difficulties.", category:"Supportive Phrases", icon:"🩺"},
+  {english:"Self-care", kazakh:"Өзін күту", russian:"Забота о себе", definition:"Activities that maintain personal well-being.", category:"Supportive Phrases", icon:"🛁"},
+  {english:"Trigger", kazakh:"Триггер", russian:"Триггер", definition:"A stimulus that provokes a strong emotional reaction.", category:"Complex Emotions", icon:"⚠"},
+  {english:"Boundaries", kazakh:"Шекаралар", russian:"Границы", definition:"Limits people set to protect their well-being.", category:"Supportive Phrases", icon:"🧭"},
+  {english:"Acceptance", kazakh:"Қабылдау", russian:"Принятие", definition:"Acknowledging reality without immediate change.", category:"Complex Emotions", icon:"🤲"}
+    ];
+
+    const container = document.getElementById("cards-container");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderCards(words) {
+      container.innerHTML = "";
+      if (words.length === 0) {
+        container.innerHTML = '<p class="no-results">No results found</p>';
+        return;
+      }
+      words.forEach(word => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="emoji">${word.icon}</div>
+          <h3>${word.english}</h3>
+          <p><b>Қазақша:</b> ${word.kazakh}</p>
+          <p><b>Русский:</b> ${word.russian}</p>
+          <p class="def">${word.definition}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", function() {
+      const term = this.value.toLowerCase();
+      const filtered = glossary.filter(w =>
+        w.english.toLowerCase().includes(term) ||
+        w.kazakh.toLowerCase().includes(term) ||
+        w.russian.toLowerCase().includes(term)
+      );
+      renderCards(filtered);
+    });
+
+    renderCards(glossary);
+  </script>
+</body>
+</html>
